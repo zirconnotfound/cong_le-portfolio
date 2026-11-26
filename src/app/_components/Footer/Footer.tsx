@@ -2,17 +2,11 @@
 import Image from "next/image";
 import styles from "./Footer.module.scss";
 import { sfuCentury, swiss } from "@/fonts";
-
-const scrollToTop = () => {
-  window.scrollTo({
-    top: 0,
-    behavior: "smooth",
-  });
-};
+import { scrollToTarget } from "@/lib/lenis";
 
 const Footer = () => {
   return (
-    <footer className={styles["footer"]}>
+    <footer id="contact" className={styles["footer"]}>
       <div className={styles["footer-head"]}>
         <p className={`${styles["email"]} ${swiss.className}`}>
           INFO@WEBVER.COM
@@ -24,6 +18,8 @@ const Footer = () => {
               alt="Email"
               width={40}
               height={40}
+              loading="eager"
+              fetchPriority="low"
             />
           </i>
           <i className={styles["social-icon"]}>
@@ -32,6 +28,8 @@ const Footer = () => {
               alt="Facebook"
               width={40}
               height={40}
+              loading="eager"
+              fetchPriority="low"
             />
           </i>
           <i className={styles["social-icon"]}>
@@ -40,6 +38,8 @@ const Footer = () => {
               alt="LinkedIn"
               width={40}
               height={40}
+              loading="eager"
+              fetchPriority="low"
             />
           </i>
         </div>
@@ -57,7 +57,11 @@ const Footer = () => {
       </div>
       <div className={`${styles["footer-end"]} ${swiss.className}`}>
         <p className={styles["copyright"]}>2025 All right RESERVED</p>
-        <button className={styles["button"]} onClick={scrollToTop}>
+        <button
+          type="button"
+          className={`${styles["button"]} cursor-pointer`}
+          onClick={() => scrollToTarget(0)}
+        >
           Back to top
         </button>
       </div>

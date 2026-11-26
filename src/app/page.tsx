@@ -1,13 +1,11 @@
 "use client";
 import dynamic from "next/dynamic";
 import LoadingScreen from "@/components/loading/LoadingScreen/LoadingScreen";
-import { useEffect, useState } from "react";
-import Hero from "./_components/Hero/Hero";
-
-const RotatingLogo = dynamic(
-  () => import("@/components/3d/RotatingLogo/RotatingLogo"),
-  { ssr: false, loading: () => null }
-);
+import { useEffect, useRef, useState } from "react";
+import gsap from "gsap";
+import { ScrollTrigger } from "gsap/ScrollTrigger";
+import { initLenis } from "@/lib/lenis";
+import HeroLayer from "./_components/Hero/HeroLayer";
 
 const About = dynamic(() => import("./_components/About/About"), {
   ssr: false,
@@ -29,6 +27,29 @@ export default function Home() {
   const [isLoading, setIsLoading] = useState(true);
   const [isFadeout, setIsFadeout] = useState(false);
   const [isWhite, setIsWhite] = useState(false);
+  const contentRef = useRef<HTMLDivElement>(null);
+
+  // Sections mount lazily and the navbar appears after loading, which moves
+  // everything below. Re-measure the ScrollTriggers when the page height changes.
+  useEffect(() => {
+    gsap.registerPlugin(ScrollTrigger);
+
+    let height = document.body.scrollHeight;
+    let timer: number | undefined;
+    const observer = new ResizeObserver(() => {
+      if (document.body.scrollHeight === height) return;
+      height = document.body.scrollHeight;
+      window.clearTimeout(timer);
+      // `true` waits until the user has stopped scrolling
+      timer = window.setTimeout(() => ScrollTrigger.refresh(true), 200);
+    });
+    observer.observe(document.body);
+
+    return () => {
+      window.clearTimeout(timer);
+      observer.disconnect();
+    };
+  }, []);
 
   useEffect(() => {
     const timer = setTimeout(() => {
@@ -78,9 +99,14 @@ export default function Home() {
       window.addEventListener("wheel", wheelHandler, { passive: false });
       window.addEventListener("touchmove", touchHandler, { passive: false });
       window.addEventListener("keydown", keyHandler, { passive: false });
+
+      // otherwise Lenis keeps accumulating wheel input behind the loading screen
+      initLenis().stop();
     }
 
     return () => {
+      if (isLoading) initLenis().start();
+
       // restore scrolling & layout
       try {
         window.removeEventListener("wheel", wheelHandler as EventListener);
@@ -133,17 +159,17 @@ export default function Home() {
   return (
     <>
       {isLoading ? <LoadingScreen fadeOut={isFadeout} /> : null}
-      <div className="fixed top-0 left-0 w-full z-10 flex flex-col items-center justify-center mt-[4rem]">
-        <Hero />
-        <RotatingLogo />
-      </div>
+      <HeroLayer coverRef={contentRef} />
 
       {isLoading ? null : <NavBar isWhite={isWhite} />}
       <div
         className={`items-center justify-items-center min-h-screen transition-opacity duration-700 ease-out relative w-full overflow-x-hidden
           ${isLoading ? "opacity-0" : "opacity-100"} relative z-20`}
       >
-        <div className="relative mt-[100vh] z-20 bg-white overflow-hidden pb-[25vh]">
+        <div
+          ref={contentRef}
+          className="relative mt-[100vh] z-20 bg-white overflow-hidden pb-[25vh]"
+        >
           <About />
         </div>
       </div>

@@ -7,6 +7,8 @@ type ProcessItemProps = {
   title: string;
   img: string;
   text: string;
+  /** download the image before it is scrolled into view */
+  preload: boolean;
 };
 
 const ProcessItem = (props: ProcessItemProps) => {
@@ -27,8 +29,11 @@ const ProcessItem = (props: ProcessItemProps) => {
               src={props.img}
               alt={props.title}
               className={styles["img"]}
-              width={2000}
-              height={2000}
+              width={2835}
+              height={1701}
+              sizes="80vw"
+              loading={props.preload ? "eager" : "lazy"}
+              fetchPriority="low"
             />
           </div>
         </div>

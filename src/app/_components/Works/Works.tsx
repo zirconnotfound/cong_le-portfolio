@@ -1,7 +1,7 @@
 "use client";
 
 import WorksItem from "./components/WorksItem/WorksItem";
-import { useRef, useState } from "react";
+import { useCallback, useRef, useState } from "react";
 import { sfuCentury } from "@/fonts";
 import styles from "./Works.module.scss";
 import { LiquidGlass } from "@liquidglass/react";
@@ -45,6 +45,13 @@ const Works = () => {
   const [tooltip, setTooltip] = useState<{ x: number; y: number } | null>(null);
   const wrapperRef = useRef<HTMLDivElement | null>(null);
 
+  // the tooltip follows a mouse; a tap would leave it stuck on touch screens
+  const showTooltip = useCallback((e: React.PointerEvent<HTMLDivElement>) => {
+    if (e.pointerType !== "mouse") return;
+    setTooltip({ x: e.clientX, y: e.clientY });
+  }, []);
+  const hideTooltip = useCallback(() => setTooltip(null), []);
+
   // Observe scroll progress relative to the section
   const { scrollYProgress } = useScroll({
     target: wrapperRef,
@@ -78,12 +85,8 @@ const Works = () => {
               key={index}
               index={index}
               data={item}
-              onHover={(e: React.MouseEvent<HTMLDivElement, MouseEvent>) => {
-                const cx = e.clientX ?? 0;
-                const cy = e.clientY ?? 0;
-                setTooltip({ x: cx, y: cy });
-              }}
-              onLeave={() => setTooltip(null)}
+              onHover={showTooltip}
+              onLeave={hideTooltip}
             />
           ))}
         </div>

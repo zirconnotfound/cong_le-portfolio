@@ -11,6 +11,7 @@ const BackgroundBlur = ({ position }: { position: positionProps }) => {
       width={200}
       height={200}
       className={`${styles.image} ${position}`}
+      loading="eager"
     />
   );
 };

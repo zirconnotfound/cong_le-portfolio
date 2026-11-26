@@ -45,30 +45,23 @@ const Slogan = ({ onToggle }: SloganProps) => {
       const viewportMiddle = 0;
 
       if (middleY <= viewportMiddle && !triggeredRef.current) {
-        if (windowWidth > 768) {
-          tlRef.current.play();
-          try {
-            ScrollTrigger.refresh();
-          } catch {}
-        }
+        if (windowWidth > 768) tlRef.current.play();
         triggeredRef.current = true;
         onToggle(true);
       } else if (middleY > viewportMiddle && triggeredRef.current) {
-        if (windowWidth > 768) {
-          tlRef.current.reverse();
-          try {
-            ScrollTrigger.refresh();
-          } catch {}
-        }
+        if (windowWidth > 768) tlRef.current.reverse();
         triggeredRef.current = false;
         onToggle(false);
       }
     };
 
-    window.addEventListener("scroll", handleScroll);
+    // Note: do not call ScrollTrigger.refresh() here. It moves the scroll
+    // position while measuring, which cancelled "back to top" half way.
+    window.addEventListener("scroll", handleScroll, { passive: true });
 
     return () => {
       window.removeEventListener("scroll", handleScroll);
+      tlRef.current?.kill();
     };
   }, [onToggle]);
   return (
@@ -80,6 +73,8 @@ const Slogan = ({ onToggle }: SloganProps) => {
           width={100}
           height={100}
           className={styles["logo"]}
+          loading="eager"
+          fetchPriority="low"
         />
         <div className={styles["slogan-desktop"]}>
           <SlideIn firstLine={firstLine} secondLine={secondLine} />

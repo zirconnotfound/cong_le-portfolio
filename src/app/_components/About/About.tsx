@@ -2,9 +2,10 @@
 
 import { useState, useRef } from "react";
 import { motion, useInView } from "framer-motion";
+import { useInView as useVisibility } from "react-intersection-observer";
 import styles from "./About.module.scss";
 import Description from "./Description/Description";
-import Team from "./Team/Team";
+import Team, { TeamImagePreloader } from "./Team/Team";
 import { swiss, sfuCentury } from "@/fonts";
 import dynamic from "next/dynamic";
 
@@ -15,18 +16,24 @@ const MovingLogo = dynamic(
 
 const About = () => {
   const [isAbout, setIsAbout] = useState(true);
-  const [rendered, setRendered] = useState(true);
   const [isFading, setIsFading] = useState(false);
 
-  const handleToggle = () => {
+  const selectTab = (showAbout: boolean) => {
+    // clicking the tab that is already open must not switch to the other one
+    if (isFading || showAbout === isAbout) return;
     setIsFading(true);
 
     setTimeout(() => {
-      setRendered(!rendered);
       setIsFading(false);
-      setIsAbout((prev) => !prev);
+      setIsAbout(showAbout);
     }, 300);
   };
+
+  // render the 3D logo only while it is close to the viewport
+  const { ref: logoRef, inView: isLogoNear } = useVisibility({
+    rootMargin: "100% 0px",
+    initialInView: true,
+  });
 
   // 👇 In-view detection
   const ref = useRef(null);
@@ -43,13 +50,14 @@ const About = () => {
       transition={{ duration: 0.6, ease: "easeOut" }}
     >
       <div
+        ref={logoRef}
         className={`${
           styles["sidebar-logo"]
         } transition-transform duration-600 ${
           isAbout ? "translate-y-0 -translate-x-[5%]" : "translate-y-[55%]"
         }`}
       >
-        <MovingLogo isClicked={isAbout} />
+        <MovingLogo isClicked={isAbout} active={isLogoNear} />
       </div>
       <div className={styles["sidebar"]}>
         <div
@@ -66,7 +74,10 @@ const About = () => {
             isAbout ? styles["active"] : ""
           }`}
         >
-          <div className={styles["sidebar-text"]} onClick={handleToggle}>
+          <div
+            className={styles["sidebar-text"]}
+            onClick={() => selectTab(true)}
+          >
             About
           </div>
         </div>
@@ -75,7 +86,10 @@ const About = () => {
             isAbout ? "" : styles["active"]
           }`}
         >
-          <div className={styles["sidebar-text"]} onClick={handleToggle}>
+          <div
+            className={styles["sidebar-text"]}
+            onClick={() => selectTab(false)}
+          >
             Team
           </div>
         </div>
@@ -86,6 +100,7 @@ const About = () => {
       >
         {isAbout ? <Description /> : <Team />}
       </div>
+      <TeamImagePreloader />
     </motion.div>
   );
 };

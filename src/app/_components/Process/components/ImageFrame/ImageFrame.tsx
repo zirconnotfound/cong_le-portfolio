@@ -10,9 +10,11 @@ import styles from "./ImageFrame.module.scss";
 type ImageFrameProps = {
   imgs: string[];
   wrapperRef: React.RefObject<HTMLDivElement | null>;
+  /** download the layers before they are scrolled into view */
+  preload: boolean;
 };
 
-const ImageFrame = ({ imgs, wrapperRef }: ImageFrameProps) => {
+const ImageFrame = ({ imgs, wrapperRef, preload }: ImageFrameProps) => {
   const containerRef = useRef<HTMLDivElement>(null);
   const createdTriggersRef = useRef<ScrollTrigger[]>([]);
 
@@ -27,9 +29,6 @@ const ImageFrame = ({ imgs, wrapperRef }: ImageFrameProps) => {
 
       gsap.registerPlugin(ScrollTrigger);
       ScrollTrigger.defaults({ scroller: window });
-
-      const yOffset = window.innerHeight * 0.1;
-      const height = window.innerHeight;
 
       initLenis();
       gsap.ticker.lagSmoothing(0);
@@ -51,9 +50,11 @@ const ImageFrame = ({ imgs, wrapperRef }: ImageFrameProps) => {
           ease: "none",
           scrollTrigger: {
             trigger: wrapperRef?.current,
-            start: `top+=${(i - 1) * height + yOffset} top`,
-            end: `+=${height * 0.8}`,
+            // functions, so a resize re-computes them on refresh
+            start: () => `top+=${(i - 1 + 0.1) * window.innerHeight} top`,
+            end: () => `+=${window.innerHeight * 0.8}`,
             scrub: true,
+            invalidateOnRefresh: true,
           },
         });
       });
@@ -74,7 +75,9 @@ const ImageFrame = ({ imgs, wrapperRef }: ImageFrameProps) => {
         } catch {}
       });
     };
-  });
+    // run once: without the dependency list every re-render of the page killed
+    // the triggers and only recreated them 3 seconds later
+  }, [wrapperRef]);
 
   return (
     <div className={styles["scroll-container"]}>
@@ -88,7 +91,11 @@ const ImageFrame = ({ imgs, wrapperRef }: ImageFrameProps) => {
             /* increase intrinsic size & quality to avoid browser upscaling a tiny image */
             width={1920}
             height={1080}
-            quality={90}
+            // the layers cover an 80vw x 80vh box with 5:3 images
+            sizes="max(80vw, 134vh)"
+            quality={85}
+            loading={preload ? "eager" : "lazy"}
+            fetchPriority="low"
           />
         ))}
       </div>

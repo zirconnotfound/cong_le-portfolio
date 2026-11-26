@@ -1,5 +1,6 @@
 "use client";
 
+import { memo } from "react";
 import styles from "./WorksItem.module.scss";
 import Image from "next/image";
 import { ItemProps } from "../../Works";
@@ -8,7 +9,7 @@ import { sfuCentury, swiss } from "@/fonts";
 type WorksItemProps = {
   index: number;
   data: ItemProps;
-  onHover: (e: React.MouseEvent<HTMLDivElement, MouseEvent>) => void;
+  onHover: (e: React.PointerEvent<HTMLDivElement>) => void;
   onLeave: () => void;
 };
 
@@ -28,8 +29,8 @@ const WorksItem = ({ index, data, onHover, onLeave }: WorksItemProps) => {
           onClick={() =>
             window.open(data.link, "_blank", "noopener,noreferrer")
           }
-          onMouseMove={onHover}
-          onMouseLeave={onLeave}
+          onPointerMove={onHover}
+          onPointerLeave={onLeave}
         >
           <Image
             src={data.img}
@@ -37,6 +38,8 @@ const WorksItem = ({ index, data, onHover, onLeave }: WorksItemProps) => {
             height={485}
             alt={data.title}
             className={styles["image"]}
+            loading="eager"
+            fetchPriority="low"
           />
         </div>
         <div className={styles["content"]}>
@@ -54,4 +57,5 @@ const WorksItem = ({ index, data, onHover, onLeave }: WorksItemProps) => {
   );
 };
 
-export default WorksItem;
+// memo: the parent re-renders on every pointer move to position the tooltip
+export default memo(WorksItem);

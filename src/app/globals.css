@@ -48,7 +48,8 @@ html {
      This ensures existing rem-based sizes keep their desktop appearance but become
      proportionally smaller on narrow screens. */
   font-size: clamp(13px, 0.35vw + 13px, 16px);
-  scroll-behavior: smooth !important;
+  /* Do not add scroll-behavior: smooth. It fights Lenis and ScrollTrigger;
+     smooth scrolling goes through scrollToTarget() in src/lib/lenis.ts. */
 }
 
 body {

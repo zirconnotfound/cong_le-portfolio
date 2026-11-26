@@ -8,6 +8,7 @@ import { sfuCentury } from "@/fonts";
 import styles from "./Process.module.scss";
 import { useEffect, useRef } from "react";
 import ImageFrame from "./components/ImageFrame/ImageFrame";
+import { useMediaQuery } from "@/lib/useMediaQuery";
 
 const processItems = [
   {
@@ -41,6 +42,9 @@ const images = processItems.map((item) => item.img);
 const Process = () => {
   const listWrapperRef = useRef<HTMLDivElement>(null);
   const createdTriggersRef = useRef<ScrollTrigger[]>([]);
+  // Each breakpoint shows its own set of images (the other one is
+  // display: none). Only the visible set is downloaded ahead of time.
+  const isMobile = useMediaQuery("(max-width: 768px)");
 
   useEffect(() => {
     let mounted = true;
@@ -109,7 +113,11 @@ const Process = () => {
       </div>
       <div className={styles["content"]}>
         <div className={styles["image-frame-wrapper"]}>
-          <ImageFrame imgs={images} wrapperRef={listWrapperRef} />
+          <ImageFrame
+            imgs={images}
+            wrapperRef={listWrapperRef}
+            preload={isMobile === false}
+          />
         </div>
         <div className={styles["list-wrapper"]} ref={listWrapperRef}>
           {processItems.map((item) => (
@@ -119,6 +127,7 @@ const Process = () => {
               title={item.title}
               img={item.img}
               text={item.text}
+              preload={isMobile === true}
             />
           ))}
         </div>

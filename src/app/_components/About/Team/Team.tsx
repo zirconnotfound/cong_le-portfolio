@@ -41,6 +41,48 @@ const teamData = [
   },
 ];
 
+const memberImageSize = 400;
+
+const socialIcons = [
+  { key: "email", src: "/img/email-icon.webp", alt: "Email icon" },
+  { key: "instagram", src: "/img/ins-icon.webp", alt: "Instagram icon" },
+  { key: "linkedin", src: "/img/linkedin-icon.webp", alt: "LinkedIn icon" },
+] as const;
+
+/**
+ * Downloads every photo and icon of the team tab ahead of time, so opening the
+ * tab or hovering a name shows the picture immediately. The size must match the
+ * visible <Image> below, otherwise a different file is requested.
+ */
+export const TeamImagePreloader = () => (
+  <div hidden>
+    {teamData
+      .filter((member) => member.image)
+      .map((member) => (
+        <Image
+          key={member.image}
+          src={member.image}
+          width={memberImageSize}
+          height={memberImageSize}
+          alt=""
+          loading="eager"
+          fetchPriority="low"
+        />
+      ))}
+    {socialIcons.map((icon) => (
+      <Image
+        key={icon.key}
+        src={icon.src}
+        width={24}
+        height={24}
+        alt=""
+        loading="eager"
+        fetchPriority="low"
+      />
+    ))}
+  </div>
+);
+
 const Team = () => {
   const [teamIndex, setTeamIndex] = useState<number>(0);
   const containerRef = useRef<HTMLDivElement | null>(null);
@@ -59,25 +101,23 @@ const Team = () => {
     if (typeof window === "undefined") return;
     if (window.innerWidth > 768) return;
 
-    try {
-      const halfItemPx = Math.round(item.clientWidth / 2);
+    const halfItemPx = Math.round(item.clientWidth / 2);
 
-      const padPx = Math.max(0, Math.round(window.innerWidth / 2 - halfItemPx));
-      container.style.paddingLeft = `${padPx}px`;
-      container.style.paddingRight = `${padPx}px`;
+    const padPx = Math.max(0, Math.round(window.innerWidth / 2 - halfItemPx));
+    container.style.paddingLeft = `${padPx}px`;
+    container.style.paddingRight = `${padPx}px`;
 
-      container.style.scrollPaddingInline = `calc(50vw - ${halfItemPx}px)`;
+    container.style.scrollPaddingInline = `calc(50vw - ${halfItemPx}px)`;
 
-      item.scrollIntoView({
-        behavior: "smooth",
-        inline: "center",
-        block: "nearest",
-      });
-    } catch {
-      const itemCenter = item.offsetLeft + item.clientWidth / 2;
-      const targetScrollLeft = itemCenter - container.clientWidth / 2;
-      container.scrollTo({ left: targetScrollLeft, behavior: "smooth" });
-    }
+    // Scroll the list only. scrollIntoView would also scroll the page, which
+    // made it jump on mobile when the address bar fired a resize event.
+    const itemRect = item.getBoundingClientRect();
+    const containerRect = container.getBoundingClientRect();
+    const offset =
+      itemRect.left +
+      itemRect.width / 2 -
+      (containerRect.left + containerRect.width / 2);
+    container.scrollBy({ left: offset, behavior: "smooth" });
   };
 
   useEffect(() => {
@@ -96,13 +136,22 @@ const Team = () => {
         <div className={styles["team-details"]}>
           {teamIndex !== null ? (
             <>
-              <Image
-                src={teamData[teamIndex].image}
-                width={400}
-                height={400}
-                alt={`${teamData[teamIndex].name}'s photo`}
-                className={styles["member-image"]}
-              />
+              {teamData[teamIndex].image ? (
+                <Image
+                  src={teamData[teamIndex].image}
+                  width={memberImageSize}
+                  height={memberImageSize}
+                  alt={`${teamData[teamIndex].name}'s photo`}
+                  className={styles["member-image"]}
+                  loading="eager"
+                />
+              ) : (
+                // keeps the layout for members without a photo
+                <div
+                  className="max-w-full aspect-square"
+                  style={{ width: memberImageSize }}
+                />
+              )}
               <div className={styles["member-info"]}>
                 <div
                   className={`${styles["member-position"]} ${sfuCentury.className}`}
@@ -112,33 +161,29 @@ const Team = () => {
                   </p>
                 </div>
                 <div className={styles["member-link"]}>
-                  <Link href={`mailto:${teamData[teamIndex].email}`}>
-                    <Image
-                      src="/img/email-icon.webp"
-                      width={24}
-                      height={24}
-                      alt="Email icon"
-                      className={styles["icon"]}
-                    />
-                  </Link>
-                  <Link href={teamData[teamIndex].instagram}>
-                    <Image
-                      src="/img/ins-icon.webp"
-                      width={24}
-                      height={24}
-                      alt="Instagram icon"
-                      className={styles["icon"]}
-                    />
-                  </Link>
-                  <Link href={teamData[teamIndex].linkedin}>
-                    <Image
-                      src="/img/linkedin-icon.webp"
-                      width={24}
-                      height={24}
-                      alt="LinkedIn icon"
-                      className={styles["icon"]}
-                    />
-                  </Link>
+                  {socialIcons.map((icon) => {
+                    const value = teamData[teamIndex][icon.key];
+                    const image = (
+                      <Image
+                        src={icon.src}
+                        width={24}
+                        height={24}
+                        alt={icon.alt}
+                        className={styles["icon"]}
+                        loading="eager"
+                      />
+                    );
+                    // an empty href would reload the page and jump to the top
+                    if (!value) return <span key={icon.key}>{image}</span>;
+                    return (
+                      <Link
+                        key={icon.key}
+                        href={icon.key === "email" ? `mailto:${value}` : value}
+                      >
+                        {image}
+                      </Link>
+                    );
+                  })}
                 </div>
               </div>
             </>

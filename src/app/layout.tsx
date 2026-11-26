@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import "./globals.css";
 import Script from "next/script";
+import { preconnect } from "react-dom";
 
 export const metadata: Metadata = {
   title: "Webver",
@@ -40,21 +41,16 @@ export default function RootLayout({
 }: {
   children: React.ReactNode;
 }) {
+  // the environment map of the 3D logo is served by these origins
+  preconnect("https://raw.githack.com", { crossOrigin: "anonymous" });
+  preconnect("https://raw.githubusercontent.com", { crossOrigin: "anonymous" });
+
   return (
     <html lang="en" className={`no-scroll-before-hydration antialiased`}>
       <body>
         {/* Prevent browser restoring scroll and lock scroll before hydration */}
         <Script id="scroll-restoration" strategy="beforeInteractive">
           {`try{ if('scrollRestoration' in history) history.scrollRestoration='manual'; document.documentElement.classList.add('no-scroll-before-hydration') }catch(e){} `}
-        </Script>
-        {/* Performance hints: preconnect only for external origins. Avoid manual preloading of images that are handled by next/image (use priority prop on NextImage for LCP images). */}
-        <Script id="preconnect-hints" strategy="beforeInteractive">
-          {`try{const head=document.getElementsByTagName('head')[0];
-            // Only add preconnect for external domains (no-op for local '/').
-            // If you rely on next/image for LCP images, prefer next/image's priority prop
-            // or use <link rel="preload" as="image"> only for true LCP assets that are not managed by Next.
-            // Example (external): const pc=document.createElement('link'); pc.rel='preconnect'; pc.href='https://example-cdn.com'; head.appendChild(pc);
-          }catch(e){};`}
         </Script>
         {children}
       </body>

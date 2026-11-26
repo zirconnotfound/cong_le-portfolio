@@ -7,8 +7,15 @@ import * as THREE from "three";
 
 type LogoProps = Record<string, unknown>;
 
+const modelPath = "/gltf/logo.glb";
+// self-hosted Draco decoder (copied from three/examples/jsm/libs/draco/gltf)
+// instead of drei's default, which is fetched from gstatic.com
+const dracoPath = "/draco/";
+
+useGLTF.preload(modelPath, dracoPath);
+
 const Logo = forwardRef<THREE.Group, LogoProps>(function Logo(props, ref) {
-  const original = useGLTF("/gltf/logo.glb") as any;
+  const original = useGLTF(modelPath, dracoPath) as any;
   const cloned = useMemo(() => original.scene.clone(), [original]);
 
   useEffect(() => {
